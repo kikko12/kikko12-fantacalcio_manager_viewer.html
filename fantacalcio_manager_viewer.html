@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ Fantacalcio - Vista Manager</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0d1117;
+  color: white;
+  padding-bottom: 20px;
+}
+
+.header {
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  padding: 18px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.header p {
+  font-size: 12px;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+.nav-tabs {
+  display: flex;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  overflow-x: auto;
+  position: sticky;
+  top: 60px;
+  z-index: 99;
+}
+
+.nav-tab {
+  flex: 1;
+  min-width: 100px;
+  padding: 14px 8px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: #8b949e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  color: #3b82f6;
+  border-bottom-color: #3b82f6;
+  background: #0d111720;
+}
+
+.content {
+  padding: 15px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* RISULTATI */
+.result-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.team-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: #58a6ff;
+}
+
+.team-score {
+  font-size: 22px;
+  font-weight: 900;
+  color: #2ecc71;
+}
+
+.team-score.winner {
+  color: #fbbf24;
+}
+
+.match-result {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.match-score {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 900;
+  color: #fbbf24;
+  margin: 15px 0;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+}
+
+/* ROSE */
+.team-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.team-card h3 {
+  color: #58a6ff;
+  font-size: 18px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #30363d;
+  padding-bottom: 8px;
+}
+
+.role-section {
+  margin-bottom: 15px;
+}
+
+.role-title {
+  color: #8b949e;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.player-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.player-badge {
+  background: #21262d;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  border: 1px solid #30363d;
+  white-space: nowrap;
+}
+
+.player-badge.titolare {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #58a6ff;
+  font-weight: 600;
+}
+
+.player-badge.panchina {
+  background: #422006;
+  border-color: #92400e;
+  color: #fbbf24;
+}
+
+/* FORMAZIONI */
+.formation-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.formation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #30363d;
+}
+
+.formation-title {
+  color: #58a6ff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.formation-total {
+  font-size: 24px;
+  font-weight: 900;
+  color: #2ecc71;
+}
+
+.player-row {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.player-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: white;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-role-badge {
+  background: #21262d;
+  color: #8b949e;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.player-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #8b949e;
+  flex-wrap: wrap;
+}
+
+.stat-badge {
+  background: #21262d;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.stat-badge.voto {
+  background: #1e3a8a;
+  color: #58a6ff;
+}
+
+.stat-badge.fv {
+  background: #065f46;
+  color: #34d399;
+  font-size: 13px;
+}
+
+.stat-badge.gol {
+  background: #422006;
+  color: #fbbf24;
+}
+
+.stat-badge.sv {
+  background: #450a0a;
+  color: #f87171;
+}
+
+.stat-badge.sost {
+  background: #4c1d95;
+  color: #a78bfa;
+}
+
+.stat-badge.jolly {
+  background: #713f12;
+  color: #fbbf24;
+}
+
+.error-msg {
+  background: #450a0a;
+  border: 2px solid #dc2626;
+  border-radius: 10px;
+  padding: 30px;
+  text-align: center;
+  color: #f87171;
+  margin: 40px 20px;
+}
+
+.error-msg h2 {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8b949e;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #30363d;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.info-box {
+  background: #1e3a8a15;
+  border: 2px solid #3b82f6;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.info-box h3 {
+  color: #58a6ff;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.info-box p {
+  color: #8b949e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚽ FANTACALCIO 5</h1>
+  <p>📊 Vista Manager - Sola Lettura</p>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('risultati')">📊 Risultati</button>
+  <button class="nav-tab" onclick="switchTab('rose')">👥 Rose</button>
+  <button class="nav-tab" onclick="switchTab('formazioni')">📋 Formazioni</button>
+</div>
+
+<div class="content">
+  <!-- TAB RISULTATI -->
+  <div id="tab-risultati" class="tab-panel active">
+    <div id="risultatiContent"></div>
+  </div>
+
+  <!-- TAB ROSE -->
+  <div id="tab-rose" class="tab-panel">
+    <div id="roseContent"></div>
+  </div>
+
+  <!-- TAB FORMAZIONI -->
+  <div id="tab-formazioni" class="tab-panel">
+    <div id="formazioniContent"></div>
+  </div>
+</div>
+
+<script>
+// DATI GLOBALI
+var sharedData = null;
+
+// SWITCH TAB
+function switchTab(tabName) {
+  var tabs = document.querySelectorAll('.nav-tab');
+  var panels = document.querySelectorAll('.tab-panel');
+  
+  tabs.forEach(function(tab) { tab.classList.remove('active'); });
+  panels.forEach(function(panel) { panel.classList.remove('active'); });
+  
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+// DECODIFICA URL
+function getDataFromURL() {
+  var params = new URLSearchParams(window.location.search);
+  var encodedData = params.get('data');
+  
+  if (!encodedData) {
+    return null;
+  }
+  
+  try {
+    var jsonString = atob(encodedData);
+    return JSON.parse(jsonString);
+  } catch (e) {
+    console.error('Errore decodifica:', e);
+    return null;
+  }
+}
+
+// RENDER RISULTATI
+function renderRisultati() {
+  var container = document.getElementById('risultatiContent');
+  
+  if (!sharedData || !sharedData.risultati) {
+    container.innerHTML = '<div class="error-msg"><h2>⚠️</h2><p>Nessun risultato disponibile</p></div>';
+    return;
+  }
+  
+  var html = '';
+  var filRouge = sharedData.filRouge || false;
+  var risultati = sharedData.risultati;
+  var teams = Object.keys(risultati);
+  
+  // Fil Rouge
+  if (filRouge) {
+    html += '<div class="info-box">' +
+      '<h3>🔴 MODALITÀ FIL ROUGE</h3>' +
+      '<p>Ogni squadra gioca per sé. Classifica per punteggio totale.</p>' +
+      '</div>';
+    
+    teams.sort(function(a, b) {
+      return risultati[b].totalePunti - risultati[a].totalePunti;
+    });
+    
+    for (var i = 0; i < teams.length; i++) {
+      var team = teams[i];
+      var ris = risultati[team];
+      html += '<div class="result-card">';
+      html += '<div class="result-header">';
+      html += '<span style="font-size:24px; font-weight:900; color:#6b7280; margin-right:10px;">#' + (i+1) + '</span>';
+      html += '<span class="team-name">' + team + '</span>';
+      html += '<span class="team-score">' + ris.totalePunti.toFixed(1) + '</span>';
+      html += '</div>';
+      html += '<div style="font-size:12px; color:#8b949e;">';
+      html += '⚽ Fascia: ' + ris.fascia + ' gol';
+      if (ris.golFatti > 0) html += ' | 🎯 ' + ris.golFatti + ' gol fatti';
+      if (ris.bonusTris > 0) html += ' | Bonus Tris: +' + ris.bonusTris;
+      if (ris.jolly) html += ' | 🃏 Jolly: ' + ris.jolly;
+      html += '</div>';
+      html += '</div>';
+    }
+  }
+  
+  // Scontri diretti
+  if (sharedData.matches && sharedData.matches.length > 0) {
+    for (var i = 0; i < sharedData.matches.length; i++) {
+      var match = sharedData.matches[i];
+      var ris1 = risultati[match.team1];
+      var ris2 = risultati[match.team2];
+      
+      if (ris1 && ris2) {
+        var pts1 = ris1.totalePunti;
+        var pts2 = ris2.totalePunti;
+        var diff = Math.abs(pts1 - pts2);
+        
+        var golFinali1 = ris1.fascia;
+        var golFinali2 = ris2.fascia;
+        
+        if (ris1.fascia === ris2.fascia && diff >= 4) {
+          if (pts1 > pts2) golFinali1++;
+          else golFinali2++;
+        }
+        
+        var multipli10 = Math.floor(diff / 10);
+        if (multipli10 > 0) {
+          if (pts1 > pts2) golFinali1 += multipli10;
+          else golFinali2 += multipli10;
+        }
+        
+        html += '<div class="match-result">';
+        html += '<div style="font-size:14px; font-weight:700; margin-bottom:15px;">⚔️ SCONTRO DIRETTO</div>';
+        
+        html += '<div class="result-card" style="' + (golFinali1 > golFinali2 ? 'border-color:#fbbf24;' : '') + '">';
+        html += '<div class="result-header">';
+        html += '<span class="team-name">' + match.team1 + '</span>';
+        html += '<span class="team-score ' + (golFinali1 > golFinali2 ? 'winner' : '') + '">' + pts1.toFixed(1) + '</span>';
+        html += '</div>';
+        html += '<div style="font-size:11px; color:#8b949e;">Fascia: ' + ris1.fascia + ' → Gol finali: ' + golFinali1 + '</div>';
+        html += '</div>';
+        
+        html += '<div class="match-score">' + golFinali1 + ' - ' + golFinali2 + '</div>';
+        
+        html += '<div class="result-card" style="' + (golFinali2 > golFinali1 ? 'border-color:#fbbf24;' : '') + '">';
+        html += '<div class="result-header">';
+        html += '<span class="team-name">' + match.team2 + '</span>';
+        html += '<span class="team-score ' + (golFinali2 > golFinali1 ? 'winner' : '') + '">' + pts2.toFixed(1) + '</span>';
+        html += '</div>';
+        html += '<div style="font-size:11px; color:#8b949e;">Fascia: ' + ris2.fascia + ' → Gol finali: ' + golFinali2 + '</div>';
+        html += '</div>';
+        
+        if (diff >= 4 && ris1.fascia === ris2.fascia) {
+          html += '<div style="margin-top:10px; font-size:11px; color:#fbbf24;">✨ Scarto ≥4 (stessa fascia): +1 gol</div>';
+        }
+        if (multipli10 > 0) {
+          html += '<div style="margin-top:5px; font-size:11px; color:#fbbf24;">✨ Differenza ' + diff.toFixed(1) + ' pts: +' + multipli10 + ' gol (multipli 10)</div>';
+        }
+        
+        html += '</div>';
+      }
+    }
+  }
+  
+  // Coppa
+  if (sharedData.coppaTeam && risultati[sharedData.coppaTeam]) {
+    var risCoppa = risultati[sharedData.coppaTeam];
+    html += '<div style="background:#fbbf2415; border:2px solid #fbbf24; border-radius:10px; padding:15px; margin-top:20px;">';
+    html += '<h3 style="color:#fbbf24; font-size:16px; margin-bottom:10px;">🏆 COPPA</h3>';
+    html += '<div class="result-card">';
+    html += '<div class="result-header">';
+    html += '<span class="team-name">' + sharedData.coppaTeam + '</span>';
+    html += '<span class="team-score">' + risCoppa.totalePunti.toFixed(1) + '</span>';
+    html += '</div>';
+    html += '<div style="font-size:12px; color:#8b949e;">';
+    html += '⚽ Fascia: ' + risCoppa.fascia + ' gol';
+    if (risCoppa.golFatti > 0) html += ' | 🎯 ' + risCoppa.golFatti + ' gol fatti';
+    if (risCoppa.bonusTris > 0) html += ' | Bonus Tris: +' + risCoppa.bonusTris;
+    if (risCoppa.jolly) html += ' | 🃏 Jolly: ' + risCoppa.jolly;
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+}
+
+// RENDER ROSE
+function renderRose() {
+  var container = document.getElementById('roseContent');
+  
+  if (!sharedData || !sharedData.rosters) {
+    container.innerHTML = '<div class="error-msg"><h2>⚠️</h2><p>Nessuna rosa disponibile</p></div>';
+    return;
+  }
+  
+  var html = '';
+  var teams = ['STILLA', 'GRIGIO', 'BOJAFAUSS', 'MALUCHIFFARI', 'MATERASSO'];
+  
+  for (var i = 0; i < teams.length; i++) {
+    var team = teams[i];
+    var roster = sharedData.rosters[team] || [];
+    var formations = sharedData.formations[team] || {};
+    var titolari = formations.titolari || [];
+    var panchina = formations.panchina || [];
+    
+    html += '<div class="team-card">';
+    html += '<h3>' + team + '</h3>';
+    
+    var roles = {P: [], D: [], C: [], A: []};
+    for (var j = 0; j < roster.length; j++) {
+      var player = roster[j];
+      roles[player.role].push(player);
+    }
+    
+    var roleNames = {P: 'PORTIERI', D: 'DIFENSORI', C: 'CENTROCAMPISTI', A: 'ATTACCANTI'};
+    var roleOrder = ['P', 'D', 'C', 'A'];
+    
+    for (var r = 0; r < roleOrder.length; r++) {
+      var role = roleOrder[r];
+      if (roles[role].length > 0) {
+        html += '<div class="role-section">';
+        html += '<div class="role-title">' + roleNames[role] + '</div>';
+        html += '<div class="player-list">';
+        
+        for (var p = 0; p < roles[role].length; p++) {
+          var player = roles[role][p];
+          var isTitolare = titolari.indexOf(player.name) !== -1;
+          var isPanchina = panchina.indexOf(player.name) !== -1;
+          var className = isTitolare ? 'titolare' : (isPanchina ? 'panchina' : '');
+          
+          html += '<div class="player-badge ' + className + '">';
+          html += player.name;
+          if (isTitolare) html += ' ⭐';
+          if (isPanchina) html += ' 🔄';
+          html += '</div>';
+        }
+        
+        html += '</div>';
+        html += '</div>';
+      }
+    }
+    
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+}
+
+// RENDER FORMAZIONI
+function renderFormazioni() {
+  var container = document.getElementById('formazioniContent');
+  
+  if (!sharedData || !sharedData.risultati) {
+    container.innerHTML = '<div class="error-msg"><h2>⚠️</h2><p>Nessuna formazione disponibile</p></div>';
+    return;
+  }
+  
+  var html = '';
+  var teams = Object.keys(sharedData.risultati);
+  
+  for (var i = 0; i < teams.length; i++) {
+    var team = teams[i];
+    var ris = sharedData.risultati[team];
+    var formation = sharedData.formations[team] || {};
+    var votes = sharedData.votes[team] || {};
+    var events = sharedData.events[team] || {};
+    var jollyName = sharedData.jolly[team] || null;
+    
+    html += '<div class="formation-card">';
+    html += '<div class="formation-header">';
+    html += '<div class="formation-title">' + team + '</div>';
+    html += '<div class="formation-total">' + ris.totalePunti.toFixed(1) + ' pts</div>';
+    html += '</div>';
+    
+    // Titolari
+    var titolari = formation.titolari || [];
+    html += '<div style="margin-bottom:15px;">';
+    html += '<div style="color:#58a6ff; font-size:13px; font-weight:700; margin-bottom:10px;">⭐ TITOLARI</div>';
+    
+    for (var t = 0; t < titolari.length; t++) {
+      var playerName = titolari[t];
+      var voto = votes[playerName] || 0;
+      var evt = events[playerName] || {};
+      var role = getPlayerRole(sharedData.rosters[team], playerName);
+      var isJolly = (playerName === jollyName);
+      
+      html += '<div class="player-row">';
+      html += '<div class="player-name">';
+      html += playerName;
+      html += '<span class="player-role-badge">' + role + '</span>';
+      html += '</div>';
+      html += '<div class="player-stats">';
+      
+      if (evt.sv) {
+        html += '<span class="stat-badge sv">SV</span>';
+      } else {
+        if (voto > 0) html += '<span class="stat-badge voto">Voto: ' + voto.toFixed(1) + '</span>';
+      }
+      
+      if (evt.sost) html += '<span class="stat-badge sost">SOST</span>';
+      if (evt.gol > 0) html += '<span class="stat-badge gol">⚽×' + evt.gol + '</span>';
+      if (evt.gs > 0) html += '<span class="stat-badge">GS: ' + evt.gs + '</span>';
+      if (evt.rp > 0) html += '<span class="stat-badge">RP: ' + evt.rp + '</span>';
+      if (evt.rf > 0) html += '<span class="stat-badge">RF: ' + evt.rf + '</span>';
+      if (evt.ag > 0) html += '<span class="stat-badge">AG: ' + evt.ag + '</span>';
+      if (isJolly) html += '<span class="stat-badge jolly">🃏 JOLLY ×2</span>';
+      
+      var fv = calculateFV(voto, evt, role, isJolly);
+      if (fv !== null) {
+        html += '<span class="stat-badge fv">FV: ' + fv.toFixed(1) + '</span>';
+      }
+      
+      html += '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    
+    // Panchina
+    var panchina = formation.panchina || [];
+    html += '<div>';
+    html += '<div style="color:#fbbf24; font-size:13px; font-weight:700; margin-bottom:10px;">🔄 PANCHINA</div>';
+    
+    for (var p = 0; p < panchina.length; p++) {
+      var playerName = panchina[p];
+      var voto = votes[playerName] || 0;
+      var evt = events[playerName] || {};
+      var role = getPlayerRole(sharedData.rosters[team], playerName);
+      
+      html += '<div class="player-row" style="opacity:0.7;">';
+      html += '<div class="player-name">';
+      html += playerName;
+      html += '<span class="player-role-badge">' + role + '</span>';
+      html += '</div>';
+      html += '<div class="player-stats">';
+      
+      if (evt.sv) {
+        html += '<span class="stat-badge sv">SV</span>';
+      } else if (evt.sost) {
+        html += '<span class="stat-badge sost">ENTRATO</span>';
+        if (voto > 0) html += '<span class="stat-badge voto">Voto: ' + voto.toFixed(1) + '</span>';
+        if (evt.gol > 0) html += '<span class="stat-badge gol">⚽×' + evt.gol + '</span>';
+        
+        var fv = calculateFV(voto, evt, role, false);
+        if (fv !== null) {
+          html += '<span class="stat-badge fv">FV: ' + fv.toFixed(1) + '</span>';
+        }
+      } else {
+        html += '<span class="stat-badge">Non entrato</span>';
+      }
+      
+      html += '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+}
+
+// HELPER: Get Player Role
+function getPlayerRole(roster, playerName) {
+  if (!roster) return '?';
+  for (var i = 0; i < roster.length; i++) {
+    if (roster[i].name === playerName) {
+      return roster[i].role;
+    }
+  }
+  return '?';
+}
+
+// HELPER: Calculate FV
+function calculateFV(voto, events, role, isJolly) {
+  if (!voto || voto === 0) return null;
+  if (events.sv) return 0;
+  
+  var fv = parseFloat(voto);
+  
+  if (events.gol) fv += events.gol * 3;
+  if (events.gs) fv -= events.gs * 1;
+  if (events.rp) fv += events.rp * 3;
+  if (events.rf) fv -= events.rf * 3;
+  if (events.ag) fv -= events.ag * 2;
+  
+  // Imbattuto portiere
+  if (role === 'P' && voto > 0 && (!events.gs || events.gs === 0)) {
+    fv += 1;
+  }
+  
+  if (isJolly) fv *= 2;
+  
+  return fv;
+}
+
+// INIT
+window.onload = function() {
+  var container = document.getElementById('risultatiContent');
+  container.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>Caricamento dati...</p></div>';
+  
+  sharedData = getDataFromURL();
+  
+  if (!sharedData) {
+    container.innerHTML = '<div class="error-msg">' +
+      '<h2>⚠️</h2>' +
+      '<p><strong>Link non valido o dati mancanti</strong></p>' +
+      '<p style="margin-top:10px; font-size:13px;">Chiedi al Presidente di generare un nuovo link di condivisione.</p>' +
+      '</div>';
+    return;
+  }
+  
+  renderRisultati();
+  renderRose();
+  renderFormazioni();
+};
+</script>
+
+</body>
+</html>
